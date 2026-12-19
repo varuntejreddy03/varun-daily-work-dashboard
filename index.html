@@ -49,7 +49,7 @@ const ENTRIES=[
 let filter="All",q="";
 const cats=["All",...new Set(ENTRIES.map(e=>e.cat))];
 function render(){
- const today="2026-12-19";
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Calcutta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const c=s=>ENTRIES.filter(e=>e.status===s).length;
  document.getElementById('stats').innerHTML=
   `<div class="stat"><b>${ENTRIES.filter(e=>e.date===today).length}</b><span>Today</span></div>
