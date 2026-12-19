@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varun — Daily Work Dashboard</title>
+<meta name="description" content="Varun Tej Reddy daily work log: client websites, WayBond, KMCE Assist, jobs and learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#FEFCFA;color:#1c1917}
+header{background:#171310;color:#fff;padding:28px 20px 22px}header h1{font-family:"Bricolage Grotesque";font-size:clamp(28px,6vw,44px);margin:0}
+header p{color:#d6d3d1;margin:6px 0 0}.wrap{max-width:980px;margin:auto;padding:18px 16px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-2px 0 18px}
+.stat{background:#fff;border:1px solid #e7e5e4;border-radius:18px;padding:14px;text-align:center}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:#78716c;text-transform:uppercase;letter-spacing:.06em}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button.chip{border:1px solid #d6d3d1;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.chip.on{background:#C44321;color:#fff;border-color:#C44321}
+input{flex:1;min-width:160px;border:1px solid #d6d3d1;border-radius:999px;padding:9px 16px;font:inherit}
+h2{font-family:"Bricolage Grotesque";margin:26px 0 10px}
+.card{background:#fff;border:1px solid #e7e5e4;border-radius:18px;padding:16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:5px;flex:none}
+.done{background:#16a34a}.doing{background:#f59e0b}.blocked{background:#dc2626}
+.card h3{margin:0 0 4px;font-size:17px}.card p{margin:0;color:#57534e}.tag{font-size:12px;font-weight:700;color:#C44321;text-transform:uppercase;letter-spacing:.05em}
+.card a{color:#C44321;font-weight:700;text-decoration:none}
+footer{color:#78716c;font-size:14px;text-align:center;padding:24px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><div style="max-width:980px;margin:auto"><h1>Varun's Daily Work</h1><p>Client websites · WayBond · KMCE Assist · Jobs · Learning — updated daily</p></div></header>
+<div class="wrap">
+<div class="stats" id="stats"></div>
+<div class="controls" id="filters"></div>
+<div id="list"></div>
+</div>
+<footer>Varun Tej Reddy · Hyderabad · <a href="https://varuntej.in" style="color:#C44321">varuntej.in</a></footer>
+<script>
+const ENTRIES=[
+{date:"2026-12-19",cat:"Client sites",title:"PRK Visuals — full redesign live",note:"17 client photos, gallery page, wedding videos, Instagram, hero slideshow, logo colours, GSAP animations. Preview sent to client.",status:"done",link:"https://prk-visuals.vercel.app"},
+{date:"2026-12-19",cat:"Client sites",title:"Shivalingam Plumbing — multi-page site live",note:"Took over from friend, final logo, all 12 client bathroom/kitchen photos, service pages, core/slab/centring photos, WhatsApp enquiry form.",status:"done",link:"https://shivalingam-plumbing-solutions-one.vercel.app"},
+{date:"2026-12-19",cat:"Client sites",title:"Mysuru Holidays — final 5 packages",note:"Client finalised 5 packages only; navbar/footer improved. Preview sent, awaiting feedback.",status:"done",link:"https://mysuru-holidays-travels.vercel.app/packages"},
+{date:"2026-12-19",cat:"Client sites",title:"Altair Technologies — preview sent",note:"Redesign preview sent to client, awaiting feedback on logo and contact details.",status:"doing",link:"https://altair-technologies-one.vercel.app"},
+{date:"2026-12-19",cat:"WayBond",title:"Subscription plans + in-app update",note:"Free / Plus ₹149 / Organiser Pro ₹299 compare UI, in-app update download fixed, off-white background. VPS buying in 2 days.",status:"done",link:"https://waybond.vercel.app/pricing"},
+{date:"2026-12-19",cat:"WayBond",title:"Helium security review",note:"Antigravity Gemini Helium reviewed code: fix temp OTP, permanent signing key and rate limits before beta.",status:"doing"},
+{date:"2026-12-19",cat:"LinkedIn",title:"Daily post published",note:"Websites lesson — fewer, clearer choices for customers. Portfolio link in first comment.",status:"done"},
+{date:"2026-12-19",cat:"Jobs",title:"Remote job applications",note:"Applied to remote roles with 1-page ATS resume (CGPA 7.0). Daily target: 10 real remote jobs.",status:"done"},
+{date:"2026-12-19",cat:"Setup",title:"Antigravity CLI in VM",note:"Installed agy 1.6.1, Google login done, Gemini Helium tested and working as second reviewer.",status:"done"},
+{date:"2026-12-19",cat:"Client sites",title:"Deccan Flora — logo pending",note:"Design themes ready, logo design not completed yet.",status:"blocked"},
+{date:"2026-12-18",cat:"WayBond",title:"Guest browsing merged",note:"Signed-out users can browse home, trips, destinations and search; join/chat needs 18+ login.",status:"done"},
+{date:"2026-12-18",cat:"KMCE Assist",title:"v1.3.2 — login speed + sign out fix",note:"More page rows fixed, faster login, sign out added, English-only UI, in-app updates.",status:"done"},
+{date:"2026-12-17",cat:"Client sites",title:"Smart Feedback live",note:"Final-year feedback system with admin dashboard, templates and sentiment analysis on Cloudflare.",status:"done",link:"https://smart-feedback.pages.dev"},
+];
+let filter="All",q="";
+const cats=["All",...new Set(ENTRIES.map(e=>e.cat))];
+function render(){
+ const today="2026-12-19";
+ const c=s=>ENTRIES.filter(e=>e.status===s).length;
+ document.getElementById('stats').innerHTML=
+  `<div class="stat"><b>${ENTRIES.filter(e=>e.date===today).length}</b><span>Today</span></div>
+   <div class="stat"><b>${c('done')}</b><span>Done</span></div>
+   <div class="stat"><b>${c('doing')}</b><span>Doing</span></div>
+   <div class="stat"><b>${c('blocked')}</b><span>Blocked</span></div>`;
+ document.getElementById('filters').innerHTML=cats.map(x=>`<button class="chip ${x===filter?'on':''}" onclick="filter='${x}';render()">${x}</button>`).join('')
+  +`<input placeholder="Search work…" value="${q}" oninput="q=this.value;renderList()">`;
+ renderList();
+}
+function renderList(){
+ const rows=ENTRIES.filter(e=>(filter==="All"||e.cat===filter)&&(e.title+e.note+e.cat).toLowerCase().includes(q.toLowerCase()));
+ const days=[...new Set(rows.map(e=>e.date))];
+ document.getElementById('list').innerHTML=days.length?days.map(d=>
+  `<h2>${new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>`+
+  rows.filter(e=>e.date===d).map(e=>`<div class="card"><div class="dot ${e.status}"></div><div>
+   <div class="tag">${e.cat} · ${e.status}</div><h3>${e.title}</h3><p>${e.note}</p>
+   ${e.link?`<p style="margin-top:6px"><a href="${e.link}" target="_blank" rel="noopener">Open live ↗</a></p>`:''}
+  </div></div>`).join('')).join('')
+ :'<p>No work matches. Try another search.</p>';
+}
+render();
+</script></body></html>
